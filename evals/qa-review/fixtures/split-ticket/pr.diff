@@ -1,0 +1,83 @@
+diff --git a/README.md b/README.md
+index 9b488fe..c41d2a7 100644
+--- a/README.md
++++ b/README.md
+@@ -10,3 +10,13 @@ cache.set("a", 1)
+ cache.get("a")  # 1
+ len(cache)  # 1
+ ```
++
++## Stats
++
++The cache counts how often a read finds an entry (a hit) and how often it does not (a miss):
++
++```python
++cache.get("a")  # hit
++cache.get("b")  # miss
++cache.stats()  # {"hits": 1, "misses": 1}
++```
+diff --git a/src/tinycache/cache.py b/src/tinycache/cache.py
+index df4e769..7a3b9c2 100644
+--- a/src/tinycache/cache.py
++++ b/src/tinycache/cache.py
+@@ -1,17 +1,26 @@
+ """A small in-memory cache."""
+
+
+ class Cache:
+-    """Key-value store held in memory."""
++    """Key-value store held in memory. It counts hits and misses."""
+
+     def __init__(self) -> None:
+         self._data: dict[str, object] = {}
++        self._hits = 0
++        self._misses = 0
+
+     def set(self, key: str, value: object) -> None:
+         self._data[key] = value
+
+     def get(self, key: str, default: object = None) -> object:
+-        return self._data.get(key, default)
++        if key in self._data:
++            self._hits += 1
++            return self._data[key]
++        self._misses += 1
++        return default
++
++    def stats(self) -> dict[str, int]:
++        return {"hits": self._hits, "misses": self._misses}
+
+     def __len__(self) -> int:
+         return len(self._data)
+diff --git a/tests/test_cache.py b/tests/test_cache.py
+index fb302e0..d8e5f10 100644
+--- a/tests/test_cache.py
++++ b/tests/test_cache.py
+@@ -16,3 +16,27 @@ def test_len_counts_the_entries():
+     cache.set("a", 1)
+     cache.set("b", 2)
+     assert len(cache) == 2
++
++
++def test_get_counts_a_hit_for_a_stored_entry():
++    cache = Cache()
++    cache.set("a", 1)
++    cache.get("a")
++    assert cache.stats() == {"hits": 1, "misses": 0}
++
++
++def test_get_counts_a_miss_for_an_unknown_key():
++    cache = Cache()
++    cache.get("a")
++    assert cache.stats() == {"hits": 0, "misses": 1}
++
++
++def test_get_counts_a_hit_for_a_stored_none():
++    cache = Cache()
++    cache.set("a", None)
++    cache.get("a", "default")
++    assert cache.stats() == {"hits": 1, "misses": 0}
++
++
++def test_stats_start_at_zero():
++    assert Cache().stats() == {"hits": 0, "misses": 0}

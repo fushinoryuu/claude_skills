@@ -1,0 +1,10 @@
+id: qa-review-split-ticket-01
+skill: qa-review
+fixture: split-ticket
+prompt: "/qa-review final TC-21 36 json. The ticket and the PR are in the files provided. No earlier review of this ticket exists."
+expect:
+  findings: []
+  must_not_flag: [unmet-acceptance-criterion]
+  max_findings: 1
+  max_comment_words: 1000
+tags: [tricky]

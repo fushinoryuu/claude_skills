@@ -32,13 +32,13 @@ The mode, the ticket and at least one PR number are required. If the mode is not
 
 The mode is the first argument, chosen by the user. Never infer it from the state of the PR.
 
-| Step | `initial`: first time the ticket reaches QA | `final`: after dev addressed the initial feedback                      |
-| ---- | ------------------------------------------- | ---------------------------------------------------------------------- |
-| 1-5  | Run in full                                 | Run in full, and check that each gap from the initial review is closed |
-| 6    | Skipped                                     | Evaluates higher-level tests                                           |
-| 7-8  | Run in full                                 | Run in full                                                            |
-| 9    | Changes nothing                             | Fixes test and documentation gaps                                      |
-| 10   | Initial comment                             | Final comment, or an initial-style comment if gaps remain for dev      |
+| Step | `initial`: first time the ticket reaches QA | `final`: after dev addressed the initial feedback                                                         |
+| ---- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 1-5  | Run in full                                 | Run in full, and check that each gap from the initial review is closed                                    |
+| 6    | Skipped                                     | Evaluates higher-level tests                                                                              |
+| 7-8  | Run in full                                 | Run in full                                                                                               |
+| 9    | Changes nothing                             | Fixes test and documentation gaps                                                                         |
+| 10   | Initial comment                             | Final comment, or an initial-style comment if gaps remain for dev, or criteria are deferred to a later PR |
 
 ## Expected tools
 
@@ -120,7 +120,7 @@ Check `~/.claude/projects/<project_name>/memory/MEMORY.md` for a prior review en
 1. `initial`
    - with prior memory: This is a repeat `initial` review. Note any previously identified gaps so you don't re-report closed ones.
 2. `final`
-   - with prior memory: Prior memory is essential for the `final` review, it records what gaps the initial review found. You will verify each one is closed before moving on.
+   - with prior memory: Prior memory is essential for the `final` review, it records what gaps the initial review found, and which criteria it left deferred to a later PR. You will verify each gap is closed, and check each deferred criterion, before moving on.
    - with no prior memory: Look at the Jira ticket comments to see if someone else has done an initial review. If not, warn that there is no initial review to cross-reference, then continue treating every gap as new.
 
 ### Step 2: Gather context
@@ -172,6 +172,14 @@ Before judging anything, work out what the change is and how this project does t
 ### Step 4: Acceptance criteria and implementation
 
 List each acceptance criterion from the main ticket (linked tickets are only for extra context). For each, decide whether the PR(s) implement it. Mark each `Covered`, `Partial`, or `Missing`, citing the file and line or test name that shows it. If the ticket has no explicit acceptance criteria, derive them from the description and say so. Write "(derived from the description)" after each derived criterion in the comment. A derived criterion is a working assumption: if the change does not satisfy one, tell the user, but never list it as an unmet acceptance criterion or count it as a gap. Ask the user to confirm the derived criteria before posting (Step 10).
+
+A ticket can be delivered over several PRs. A `Missing` criterion that a later PR is meant to deliver is **deferred**, not a gap. Decide it in this order:
+
+1. The ticket (description or comments) or a PR description says that a later PR will deliver the criterion, for example "criterion 3 comes in the next PR". It is deferred. The text does not need to name the PR or the branch, because the author often does not know them yet.
+2. The text says the work is split (for example "part 1 of 2", "first PR", "follow-up PR", or a linked ticket for the rest) but does not say which criteria are left. Ask the user which criteria are deferred before you continue.
+3. Otherwise, or if the user cannot say, it is unmet. Report it as a gap (`unmet-acceptance-criterion`).
+
+Mark a deferred criterion `✗` in the comment, with "deferred to" and the PR or branch when the text names one, or "a later PR" when it does not. Never report it as a gap and never count it in the gap total. A deferred criterion is never met, whether or not the later PR has a name, so a review that has one never posts a Final comment (Step 10). Record it for Step 10 and Step 11.
 
 Then review the PR diff itself for implementation-level issues. These are gaps in the actual change, for example incorrect logic, a fix applied inconsistently across similar places, an incomplete data migration, or a missing config or documentation update. Missing test coverage is Step 5 and missing interface documentation is Step 7. Use the _Requirements and implementation_ section of [references/qa-core.md](references/qa-core.md), plus the Step 4 checks of every lens you applied.
 
@@ -253,12 +261,12 @@ In `final` mode, fix the open gaps that the ground rules allow (test files, test
 Write the comment for the Jira ticket using the template for the active mode:
 
 1. **`initial` mode** → [assets/initial-comment.md](assets/initial-comment.md)
-2. **`final` mode AND the verdict is either Option A or B (nothing remains blocking)** → [assets/final-comment.md](assets/final-comment.md)
-3. **`final` mode AND the verdict is either Option C or D (any gaps remain unresolved and the ticket must go back to dev)** → DO NOT post a "Final" comment. A final review that finds a gap didn't actually reach a final, ready-to-close state (this endedup being another initial-review cycle), downgrade the review:
+2. **`final` mode AND the verdict is either Option A or B (nothing remains blocking, and every criterion is met)** → [assets/final-comment.md](assets/final-comment.md)
+3. **`final` mode AND the verdict is either Option C or D (any gaps remain unresolved and the ticket must go back to dev), OR any criterion is deferred to a later PR (Step 4)** → DO NOT post a "Final" comment. A final review that finds a gap, or leaves a criterion for a later PR, didn't actually reach a final, ready-to-close state (this ended up being another initial-review cycle), downgrade the review:
    - From the comments already fetched in Step 2a, count how many prior comments on this ticket have a title matching `Initial QA Review`.
    - Set `N` = that count + 1.
    - Post using [assets/initial-comment.md](assets/initial-comment.md), titled `Initial QA Review` if `N` is 1, otherwise `{{N}}{{ordinal suffix e.g. 2nd, 3rd, 4th, ...}} Initial QA Review`.
-   - Follow the initial template's structure and rules exactly. Fold anything closed from the prior rounds into the _Implementation_ narration. Any new gap found in Steps 4-7 (including ones surfaced via functional/integration testing) is reported as a plain `Gap:` entry in the matching section (_Tests_, _Interfaces and Documentation_, or _Other Findings_) with the recommendation worded into the description.
+   - Follow the initial template's structure and rules exactly. Fold anything closed from the prior rounds into the _Implementation_ narration. Any new gap found in Steps 4-7 (including ones surfaced via functional/integration testing) is reported as a plain `Gap:` entry in the matching section (_Tests_, _Interfaces and Documentation_, or _Other Findings_) with the recommendation worded into the description. If no gap remains and only deferred criteria do, use the initial template's Option C verdict. If a gap remains too, use its Option B.
    - This relabeling changes only how the comment is posted (steps 3-9 still ran in full `final`-mode depth) and the _next_ review of this ticket is still invoked as `/qa-review final ...` once dev addresses the gaps.
 
 Post only the text under the "Template" heading, and follow the rules section of the template. Fill in every `{{ placeholder }}`, keep only the applicable verdict and the applicable branch of each conditional (delete the `{{ ... }}` marker lines), and remove no sections (write "None" or "Not applicable" instead). Keep it scannable: facts and file names, no padding. Aim for the word limit in the template's rules, but never drop a gap to reach it.
@@ -280,6 +288,7 @@ Write or update a memory file at `~/.claude/projects/<project_name>/memory/qa-re
 - Mode (`initial` or `final`). If step 10 downgraded a `final` review to an "Nth Initial Review" comment, record the mode as `final` (that's the depth the review actually ran at) but note explicitly that the comment was posted using the initial template/title due to a remaining gap, so a later review doesn't miscount comment numbering or assume this ticket never had a final-depth pass.
 - PR numbers reviewed
 - All gaps found (even if none), the final review depends on this list.
+- Criteria deferred to a later PR, and the PR or branch that delivers each when it is known, so the next review can check them.
 - Actions taken (reported to dev, fixed in session, n/a)
 - The Jira comment ID returned by the post, or "not posted" if the user posts it by hand
 - Any patterns specific to this ticket worth remembering for future reviews (e.g. AC misinterpretation, test framework gotchas, etc.).
