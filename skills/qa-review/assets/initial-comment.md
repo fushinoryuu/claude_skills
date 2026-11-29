@@ -10,7 +10,7 @@ Use this template when posting the Jira comment for an `initial` mode review. Fi
 2. **Never mention functional/integration tests.** These types of tests are evaluated in the final review only.
 3. Keep each gap description to one sentence: what is untested and why it matters.
 4. Use `**Section Name**` for bold headers. The comment is posted as Markdown, where a single `*` gives italics, not bold.
-5. Use `✓`/`✗` for AC items, `✅`/`❌` for the verdict line.
+5. Use `✓`/`✗` for AC items, `✅`/`❌`/`⚠️` for the verdict line.
 6. Do not include file line numbers - they change and go stale.
 7. Do not include any code snippets in the comment.
 8. Never wrap the comment, or any part of it, in a code fence, code block, `{code}`, `{noformat}` or panel. Jira renders those as a grey box instead of a normal comment.
@@ -19,15 +19,19 @@ Use this template when posting the Jira comment for an `initial` mode review. Fi
 11. Keep the lines of one group on consecutive lines with no blank line between them: the title and the `PRs`, `Reviewed` and `Lenses` lines, the acceptance criteria, and the Gap (and Action) lines of one section. Leave one blank line between groups and sections. Jira shows a single line break as a line break but a blank line as extra space, so blank lines between every line make the comment look loose. Do not add trailing spaces or backslashes to force a break.
 12. Aim for 750 words or fewer. Never drop a gap to reach that. If the comment is longer, shorten the Implementation summary and the wording of each Gap. If many gaps still keep it over, keep every gap and go over.
 13. Write every file name, folder name, function or class name, command-line flag and configuration key in backticks, wherever it appears in the comment, not only on a Gap line. Markdown reads underscores and asterisks in plain text as formatting: `__tests__` outside backticks shows as bold "tests", and `__init__` as bold "init". A name in backticks is not a code snippet, so rule 7 does not apply to it.
+14. Never use `✅` in the verdict while any acceptance criterion is `✗`. A criterion that a later PR is meant to deliver is a deferred criterion: mark it `✗` with "deferred to {{ PR or branch }}" (or "deferred to a later PR" when the text does not name one), and do not count it as a gap.
 
 ---
 
 ## Verdict decision guide
 
-| Situation                                                                       | Verdict  |
-| ------------------------------------------------------------------------------- | -------- |
-| AC met, tests complete, documentation correct, no other findings                | Option A |
-| Any gap in: AC coverage, tests, interfaces and documentation, or other findings | Option B |
+| Situation                                                                                                      | Verdict  |
+| -------------------------------------------------------------------------------------------------------------- | -------- |
+| AC met, tests complete, documentation correct, no other findings                                               | Option A |
+| Any gap in: AC coverage, tests, interfaces and documentation, or other findings                                | Option B |
+| No gap in this PR, and one or more criteria are deferred to a later PR (see Step 4 of `SKILL.md`)              | Option C |
+
+If a gap exists, use Option B even when criteria are also deferred, and show the deferred criteria on their AC lines.
 
 ---
 
@@ -50,6 +54,10 @@ Lenses: {{ names of the lenses applied, or "core only" }}
 {{ OPTION B - Gaps found }}
 ❌ {{ N }} gap(s) found (see below). Sending back to dev.
 
+{{ OPTION C - No gaps in this PR, criteria deferred to a later PR }}
+⚠️ No gaps in this PR. {{ N }} criterion/criteria remain for a later PR. Not ready for final QA review.
+Remaining before Done: {{ the deferred criteria, each with the PR or branch that delivers it when the text names one, or "a later PR" when it does not, e.g. "criterion 3 (reset the counts) in a later PR" }}.
+
 ---
 
 **Acceptance Criteria**
@@ -57,6 +65,7 @@ Lenses: {{ names of the lenses applied, or "core only" }}
 {{ One line per AC item: }}
 ✓ {{ AC item text - met }}
 ✗ {{ AC item text - not met, with brief reason }}
+✗ {{ AC item text - deferred to {{ later PR or branch, or "a later PR" }} }}
 
 ---
 

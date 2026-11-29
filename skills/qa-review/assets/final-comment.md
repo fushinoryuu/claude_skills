@@ -20,6 +20,7 @@ Use this template when posting the Jira comment for a `final` mode review. Fill 
 12. Keep the lines of one group on consecutive lines with no blank line between them: the title and the `PRs`, `Reviewed` and `Lenses` lines, the acceptance criteria, and the Gap (and Action) lines of one section. Leave one blank line between groups and sections. Jira shows a single line break as a line break but a blank line as extra space, so blank lines between every line make the comment look loose. Do not add trailing spaces or backslashes to force a break.
 13. Aim for 1000 words or fewer. Never drop a gap to reach that. If the comment is longer, shorten the Implementation summary and the wording of each Gap and Action. If many gaps still keep it over, keep every gap and go over.
 14. Write every file name, folder name, function or class name, command-line flag and configuration key in backticks, wherever it appears in the comment, not only on a Gap line. Markdown reads underscores and asterisks in plain text as formatting: `__tests__` outside backticks shows as bold "tests", and `__init__` as bold "init". A name in backticks is not a code snippet, so rule 8 does not apply to it.
+15. Never use `✅` in the verdict while any acceptance criterion is `✗`. A Final comment means every criterion is met. If a criterion is deferred to a later PR, do not use this template: Step 10 of `SKILL.md` posts the initial template with its Option C verdict.
 
 ---
 
@@ -27,8 +28,8 @@ Use this template when posting the Jira comment for a `final` mode review. Fill 
 
 | Situation                                                                                               | Verdict  |
 | ------------------------------------------------------------------------------------------------------- | -------- |
-| All initial gaps closed, no new gaps, functional/integration tests pass or are not required             | Option A |
-| All initial gaps closed, new gaps were found and all fixed in this session, tests pass or not required  | Option B |
+| All initial gaps closed, no new gaps, every criterion met, functional/integration tests pass or not required | Option A |
+| All initial gaps closed, new gaps found and all fixed in this session, every criterion met, tests pass or not required | Option B |
 | Test .todo stubs added, unable to write tests for some reason, and no gap needs dev action              | Option C |
 | Any gap remains that cannot be fixed in this session (e.g. it would require changes to production code) | Option D |
 | Implementation is wrong or AC not met                                                                   | Option D |
