@@ -1,5 +1,7 @@
 # Dependabot version updates. One weekly PR per ecosystem for minor and patch updates,
 # so the PR count stays small. Major updates get their own PR so each one is reviewed alone.
+# Version updates wait 7 days after a release, to give a bad release time to be caught.
+# Security updates do not wait.
 version: 2
 
 updates:
@@ -9,6 +11,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     groups:
       actions-minor-and-patch:
         update-types:
@@ -21,6 +25,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     groups:
       python-minor-and-patch:
         update-types:
@@ -33,6 +39,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     groups:
       node-minor-and-patch:
         update-types:
